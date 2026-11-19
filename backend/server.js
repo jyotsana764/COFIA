@@ -19,6 +19,8 @@ import blogRouter from './routes/blogRoute.js';
 
 // NEW: Category route
 import categoryRouter from './routes/categoryRoute.js';
+import supportRouter from './routes/supportRoute.js';
+import customerSupportRouter from './routes/customerSupportRoute.js';
 
 // App Configuration
 const app = express();
@@ -38,6 +40,8 @@ app.use('/api/blog', blogRouter);
 
 // NEW: Category API endpoint
 app.use('/api/category', categoryRouter);
+app.use('/api/support/customer-actions', customerSupportRouter);
+app.use('/api/support', supportRouter);
 
 // Test Endpoint
 app.get('/', (req, res) => {

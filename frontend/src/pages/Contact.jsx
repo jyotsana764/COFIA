@@ -1,5 +1,7 @@
 
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { CircleHelp } from 'lucide-react';
 import Title from '../components/Title';
 import { assets } from '../assets/assets';
 import NewsLetterBox from '../components/NewsLetterBox';
@@ -57,6 +59,16 @@ const Contact = () => {
           </p>
         </div>
       </div>
+
+      <Link
+        to="/support"
+        aria-label="Open COFIA support"
+        title="Help and support"
+        className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 rounded-full bg-emerald-950 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-200"
+      >
+        <CircleHelp size={19} />
+        <span>Help</span>
+      </Link>
 
       {/* Newsletter Subscription */}
       <NewsLetterBox />

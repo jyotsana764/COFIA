@@ -4,6 +4,70 @@ import { ShopContext } from '../context/ShopContext';
 import Title from '../components/Title';
 import axios from 'axios';
 
+const getImageList = (image) => {
+  if (Array.isArray(image)) return image.filter((value) => typeof value === 'string' && value.trim());
+  return typeof image === 'string' && image.trim() ? [image] : [];
+};
+
+const getOrderItemImageCandidates = (item, products) => {
+  const itemIds = [item?._id, item?.id, item?.productId].filter(Boolean).map(String);
+  const itemName = String(item?.name || '').trim().toLowerCase();
+  const catalogue = Array.isArray(products) ? products : [];
+  const exactMatches = catalogue.filter((product) => {
+    const productIds = [product?._id, product?.id].filter(Boolean).map(String);
+    return itemIds.some((id) => productIds.includes(id));
+  });
+  const nameMatches = itemName
+    ? catalogue.filter((product) => String(product?.name || '').trim().toLowerCase() === itemName)
+    : [];
+  const matchingProducts = [...exactMatches, ...nameMatches.filter((product) => !exactMatches.includes(product))];
+  return [...new Set([
+    ...getImageList(item?.image),
+    ...matchingProducts.flatMap((product) => getImageList(product?.image)),
+  ])];
+};
+
+const getCurrentCataloguePrice = (item, products) => {
+  const itemIds = [item?._id, item?.id, item?.productId].filter(Boolean).map(String);
+  const catalogue = Array.isArray(products) ? products : [];
+  const exactMatch = catalogue.find((product) =>
+    [product?._id, product?.id].filter(Boolean).map(String).some((id) => itemIds.includes(id))
+  );
+  if (exactMatch && Number.isFinite(Number(exactMatch.price))) return Number(exactMatch.price);
+
+  const itemName = String(item?.name || '').trim().toLowerCase();
+  const nameMatches = catalogue.filter((product) => String(product?.name || '').trim().toLowerCase() === itemName);
+  return nameMatches.length === 1 && Number.isFinite(Number(nameMatches[0].price))
+    ? Number(nameMatches[0].price)
+    : null;
+};
+
+const COFIA_IMAGE_FALLBACK = '/cofia-logo.png';
+
+const handleOrderImageError = (event, imageCandidates) => {
+  const currentIndex = Number(event.currentTarget.dataset.imageIndex || 0);
+  const nextIndex = currentIndex + 1;
+  if (nextIndex < imageCandidates.length) {
+    event.currentTarget.dataset.imageIndex = String(nextIndex);
+    event.currentTarget.src = imageCandidates[nextIndex];
+    return;
+  }
+  event.currentTarget.onerror = null;
+  event.currentTarget.src = COFIA_IMAGE_FALLBACK;
+};
+
+const OrderProductImage = ({ item, products, className }) => {
+  const imageCandidates = getOrderItemImageCandidates(item, products);
+  return (
+    <img
+      className={className}
+      src={imageCandidates[0] || COFIA_IMAGE_FALLBACK}
+      alt={item.name || 'Product'}
+      onError={(event) => handleOrderImageError(event, imageCandidates)}
+    />
+  );
+};
+
 const getTrackingSteps = (status) => {
   const steps = [
     'Order Placed',
@@ -33,7 +97,7 @@ const getTrackingSteps = (status) => {
 };
 
 const Orders = () => {
-  const { backendUrl, token, currency } = useContext(ShopContext);
+  const { backendUrl, token, currency, products } = useContext(ShopContext);
 
   const [orderData, setOrderData] = useState([]);
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -134,24 +198,26 @@ const Orders = () => {
             className="flex flex-col gap-4 border-b border-t py-4 text-gray-700 md:flex-row md:items-center md:justify-between"
           >
             <div className="flex items-start gap-6 text-sm">
-              <img
-                className="w-16 object-contain sm:w-20"
-                src={item.image?.[0] || '/placeholder.png'}
-                alt={item.name || 'Product'}
-                onError={(event) => {
-                  event.currentTarget.onerror = null;
-                  event.currentTarget.src = '/placeholder.png';
-                }}
+              <OrderProductImage
+                item={item}
+                products={products}
+                className="h-20 w-16 shrink-0 rounded bg-gray-50 object-contain sm:h-24 sm:w-20"
               />
 
               <div>
                 <p className="font-medium sm:text-base">{item.name}</p>
+                <p className="mt-1 break-all text-xs text-gray-500">
+                  Order ID: <span className="font-mono text-gray-700">{item.orderId}</span>
+                </p>
 
                 <div className="mt-1 flex flex-wrap items-center gap-3 text-base text-gray-700">
-                  <p>{currency}{Number(item.price || 0).toLocaleString('en-IN')}</p>
+                  <p>Price: {currency}{Number(getCurrentCataloguePrice(item, products) ?? item.price ?? 0).toLocaleString('en-IN')}</p>
                   <p>Quantity: {item.quantity}</p>
                   <p>Size: {item.size}</p>
                 </div>
+                <p className="mt-1 text-sm font-semibold text-gray-800">
+                  Item total: {currency}{(Number(getCurrentCataloguePrice(item, products) ?? item.price ?? 0) * Number(item.quantity || 1)).toLocaleString('en-IN')}
+                </p>
 
                 <p className="mt-1">
                   Date:{' '}
@@ -222,14 +288,10 @@ const Orders = () => {
             </div>
 
             <div className="mt-5 flex items-center gap-4 border-b pb-5">
-              <img
-                src={selectedOrder.image?.[0] || '/placeholder.png'}
-                alt={selectedOrder.name || 'Product'}
-                className="h-20 w-16 object-contain"
-                onError={(event) => {
-                  event.currentTarget.onerror = null;
-                  event.currentTarget.src = '/placeholder.png';
-                }}
+              <OrderProductImage
+                item={selectedOrder}
+                products={products}
+                className="h-20 w-16 rounded bg-gray-50 object-contain"
               />
 
               <div>

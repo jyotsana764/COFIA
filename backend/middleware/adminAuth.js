@@ -24,6 +24,13 @@ const adminAuth = async (req, res, next) => {
         });
       }
 
+      // The current COFIA role system has one authorized admin identity.
+      // Attach that verified identity so support approvals can be audited.
+      req.admin = {
+        email: process.env.ADMIN_EMAIL,
+        role: 'admin',
+      };
+
       return next();
     } catch (error) {
       return res.status(401).json({

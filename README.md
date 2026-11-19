@@ -25,6 +25,7 @@ Discover curated collections, browse products, and shop from a responsive storef
 - [Project structure](#project-structure)
 - [Run locally](#run-locally)
 - [Deployment](#deployment)
+- [Support agent API](backend/docs/support-agent-api.md)
 - [Security](#security)
 - [Screenshots](#screenshots)
 - [License](#license)
@@ -42,6 +43,8 @@ COFIA is a full-stack fashion commerce project with three applications: a custom
 - Save favourites to a wishlist and manage a shopping cart.
 - Sign in, place orders, and review order history.
 - Manage products and orders through the admin dashboard.
+- Open **Help** from the Contact page to visit the Support Centre, ask catalogue and policy questions, track an account order, or submit an order request for human review.
+- Review customer support requests and audit events in the admin dashboard's **Support Agent** page. Refunds and replacements require manual handling after approval.
 - Use the storefront on desktop and mobile screens.
 
 ##  Architecture
@@ -124,7 +127,7 @@ cd frontend; npm run dev
 cd admin; npm run dev
 ```
 
-Vite prints the local URLs for the storefront and admin dashboard. The API uses the configured port or port `4000` by default.
+The API uses the configured port or port `4000` by default. The storefront is available at `http://localhost:5173` and the admin dashboard at `http://localhost:5174`. After signing into the admin dashboard, select **Support Agent** in the sidebar or open `http://localhost:5174/support`.
 
 ## ☁️ Deployment
 

@@ -1,8 +1,10 @@
 
 import mongoose from "mongoose";
+import { randomUUID } from 'node:crypto';
 import orderModel from "../models/orderModel.js";
 import userModel from "../models/userModel.js";
 import productModel from "../models/productModel.js";
+import supportAuditModel from "../models/supportAuditModel.js";
 
 const buildIdQuery = (id) => {
   if (!id) return { _id: null };
@@ -198,6 +200,26 @@ const updateStatus = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Invalid order ID or order status",
+      });
+    }
+
+    if (status === 'Cancelled') {
+      const requestId = randomUUID();
+      await supportAuditModel.create({
+        requestId,
+        actor: req.admin?.email ? `admin:${req.admin.email}` : 'unknown',
+        event: 'request_received',
+        details: { action: 'direct_cancel_attempt', orderId },
+      });
+      await supportAuditModel.create({
+        requestId,
+        actor: req.admin?.email ? `admin:${req.admin.email}` : 'unknown',
+        event: 'outcome',
+        details: { result: 'blocked', reason: 'Admin order-status route requires support approval for cancellations.' },
+      });
+      return res.status(403).json({
+        success: false,
+        message: 'Order cancellations must be submitted and approved through the support action workflow.',
       });
     }
 

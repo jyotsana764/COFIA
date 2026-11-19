@@ -10,6 +10,7 @@ import CategoryCatalog from './pages/CategoryCatalog';
 import Collection from './pages/Collection';
 import About from './pages/About';
 import Contact from './pages/Contact';
+import Support from './pages/Support';
 import Product from './pages/Product';
 import Cart from './pages/Cart';
 import Login from './pages/Login';
@@ -65,6 +66,7 @@ const App = () => {
         {/* Information */}
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/support" element={<Support />} />
 
         {/* Blog */}
         <Route path="/blog" element={<Blog />} />
