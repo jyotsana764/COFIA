@@ -67,7 +67,6 @@ flowchart LR
 | Admin dashboard | React, Vite, JavaScript |
 | API | Node.js, Express |
 | Database | MongoDB, Mongoose |
-| Product media | Cloudinary |
 | Current storefront hosting | Vercel |
 
 ## 📁 Project structure
@@ -86,7 +85,7 @@ COFIA/
 
 - Node.js and npm
 - A MongoDB connection string
-- A Cloudinary account for image uploads
+
 
 ### Install dependencies
 
