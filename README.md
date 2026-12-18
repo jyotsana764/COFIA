@@ -56,7 +56,7 @@ flowchart LR
     Storefront --> API[Express REST API]
     Admin --> API
     API --> MongoDB[(MongoDB)]
-    API --> Cloudinary[Cloudinary media]
+    
 ```
 
 ##  Technology
